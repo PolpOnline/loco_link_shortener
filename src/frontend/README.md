@@ -37,5 +37,20 @@ npm run build
 
 You can preview the production build with `npm run preview`.
 
+## Deploying to Cloudflare Workers
+
+This app uses `@sveltejs/adapter-cloudflare` 9, which targets Cloudflare Workers (Cloudflare Pages is no longer supported by the adapter).
+
+Build, then deploy with Wrangler:
+
+```bash
+pnpm build
+pnpm run deploy
+```
+
+`wrangler.jsonc` holds the Worker name and compatibility date. The adapter generates the deployable Worker config at `.svelte-kit/cloudflare/worker/wrangler.json`, which `pnpm run deploy` uses.
+
+For automatic deployments, use Cloudflare Workers Builds with root directory `src/frontend`, build command `pnpm build`, and deploy command `pnpm run deploy`. Disable the old Pages Git integration.
+
 > To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target
 > environment.
