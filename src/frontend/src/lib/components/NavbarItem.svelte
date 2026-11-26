@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	interface Props {
 		href: string;
@@ -11,9 +11,9 @@
 
 <li class="nav-item">
 	<a
-		aria-current={$page.url.pathname === href ? 'page' : undefined}
+		aria-current={page.url.pathname === href ? 'page' : undefined}
 		class="nav-link"
-		class:active={$page.url.pathname === href}
+		class:active={page.url.pathname === href}
 		{href}
 	>
 		{text}

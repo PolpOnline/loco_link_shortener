@@ -1,5 +1,6 @@
-use axum::{Router as AxumRouter, async_trait};
-use axum_client_ip::SecureClientIpSource;
+use async_trait::async_trait;
+use axum::Router as AxumRouter;
+use axum_client_ip::ClientIpSource;
 use loco_rs::prelude::*;
 
 pub struct IPGetterInitializer;
@@ -11,7 +12,7 @@ impl Initializer for IPGetterInitializer {
     }
 
     async fn after_routes(&self, router: AxumRouter, _ctx: &AppContext) -> Result<AxumRouter> {
-        let app = router.layer(SecureClientIpSource::ConnectInfo.into_extension());
+        let app = router.layer(ClientIpSource::ConnectInfo.into_extension());
 
         Ok(app)
     }

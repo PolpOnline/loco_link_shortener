@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 
 export let base = 'http://localhost:3000';
 
@@ -29,7 +29,7 @@ export type customFetchType = (
 interface SendOptions {
 	method: HttpMethod;
 	path: string;
-	data?: any; // Consider replacing 'any' with a more specific type
+	data?: unknown;
 	token?: string;
 	// Whether to include cookies in the request
 	credentialsRequired?: boolean;

@@ -1,3 +1,4 @@
+use loco_rs::bgworker::BackgroundWorker;
 use loco_rs::prelude::*;
 use serde::{Deserialize, Serialize};
 use tracing::error;
@@ -15,15 +16,13 @@ pub struct LinkGetterWorkerArgs {
     pub url: String,
 }
 
-impl AppWorker<LinkGetterWorkerArgs> for LinkGetterWorker {
+#[async_trait::async_trait]
+impl BackgroundWorker<LinkGetterWorkerArgs> for LinkGetterWorker {
     fn build(ctx: &AppContext) -> Self {
         Self { ctx: ctx.clone() }
     }
-}
 
-#[async_trait]
-impl worker::Worker<LinkGetterWorkerArgs> for LinkGetterWorker {
-    async fn perform(&self, args: LinkGetterWorkerArgs) -> worker::Result<()> {
+    async fn perform(&self, args: LinkGetterWorkerArgs) -> Result<()> {
         let image = retrieve_og_image(&args.url);
 
         if let Some(image) = image {

@@ -11,7 +11,7 @@ pub fn routes() -> Routes {
         .prefix("/api/")
         .add("/add", post(add::add))
         .add("/delete", delete(delete::delete))
-        .add("/info/:shortened", get(info::info))
+        .add("/info/{shortened}", get(info::info))
         .add("/list", get(list::list))
         .add("/edit", put(edit::edit))
 }

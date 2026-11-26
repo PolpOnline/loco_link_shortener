@@ -1,6 +1,4 @@
-use async_trait::async_trait;
 use chrono::Utc;
-use loco_oauth2::models::users::OAuth2UserTrait;
 use loco_rs::{
     hash,
     model::{ModelError, ModelResult},
@@ -27,8 +25,7 @@ pub struct OAuth2UserProfile {
     pub locale: Option<String>,
 }
 
-#[async_trait]
-impl OAuth2UserTrait<OAuth2UserProfile> for users::Model {
+impl users::Model {
     /// Asynchronously finds user by OAuth2 session id.
     /// # Arguments
     /// * `db` - Database connection
@@ -39,7 +36,7 @@ impl OAuth2UserTrait<OAuth2UserProfile> for users::Model {
     ///
     /// # Errors
     /// * `ModelError` - When could not find the user in the DB
-    async fn find_by_oauth2_session_id(
+    pub async fn find_by_oauth2_session_id(
         db: &DatabaseConnection,
         session_id: &str,
     ) -> ModelResult<Self> {
@@ -68,7 +65,7 @@ impl OAuth2UserTrait<OAuth2UserProfile> for users::Model {
     /// # Errors
     ///
     /// When could not save the user into the DB
-    async fn upsert_with_oauth(
+    pub async fn upsert_with_oauth(
         db: &DatabaseConnection,
         profile: &OAuth2UserProfile,
     ) -> ModelResult<Self> {
@@ -113,10 +110,11 @@ impl users::Model {
     ///
     /// When could not convert user claims to JWT token
     pub fn generate_jwt(&self, secret: &str, expiration: &u64) -> ModelResult<String> {
-        Ok(
-            loco_rs::auth::jwt::JWT::new(secret)
-                .generate_token(expiration, self.pid.to_string())?,
-        )
+        Ok(loco_rs::auth::jwt::JWT::new(secret).generate_token(
+            *expiration,
+            self.pid.to_string(),
+            serde_json::Map::new(),
+        )?)
     }
 
     /// Find by PID

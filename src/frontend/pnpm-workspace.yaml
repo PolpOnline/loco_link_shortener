@@ -1,6 +1,7 @@
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
-  - sharp
-  - svelte-preprocess
-  - workerd
+minimumReleaseAge: 0
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  sharp: true
+  svelte-preprocess: true
+  workerd: true

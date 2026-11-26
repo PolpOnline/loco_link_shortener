@@ -2,7 +2,7 @@ use loco_rs::{
     model::{ModelError, ModelResult},
     prelude::*,
 };
-use sea_orm::{QueryOrder, entity::prelude::*};
+use sea_orm::QueryOrder;
 
 pub use super::super::_entities::prelude::*;
 use crate::models::_entities::clicks;

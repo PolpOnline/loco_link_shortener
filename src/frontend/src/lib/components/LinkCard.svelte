@@ -2,9 +2,6 @@
 	import { LinkBrief } from '$components';
 	import HeroiconsLink from '~icons/heroicons/link';
 
-	let detailsPage = `details/${shortened}`;
-	let imageAlt = `Image for ${name}`;
-
 	import { Image } from '@unpic/svelte';
 	interface Props {
 		name: string;
@@ -15,6 +12,9 @@
 	}
 
 	let { name, image, original, shortened, created_at }: Props = $props();
+
+	let detailsPage = `details/${shortened}`;
+	let imageAlt = `Image for ${name}`;
 </script>
 
 <div class="card glass w-100">

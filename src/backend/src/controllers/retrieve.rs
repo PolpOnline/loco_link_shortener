@@ -1,5 +1,5 @@
 use axum::{http::StatusCode, response::Redirect};
-use axum_client_ip::InsecureClientIp;
+use axum_client_ip::ClientIp;
 use axum_extra::TypedHeader;
 use headers::UserAgent;
 use loco_rs::{controller::ErrorDetail, prelude::*};
@@ -12,7 +12,7 @@ use crate::models::{_entities::links, links::retrieve::RetrieveError};
 pub async fn retrieve(
     State(ctx): State<AppContext>,
     Path(shortened): Path<String>,
-    InsecureClientIp(ip_address): InsecureClientIp,
+    ClientIp(ip_address): ClientIp,
     user_agent: Option<TypedHeader<UserAgent>>,
     x_envoy_external_address: Option<TypedHeader<XEnvoyExternalAddress>>,
 ) -> Result<impl IntoResponse> {

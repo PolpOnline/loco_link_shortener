@@ -97,7 +97,7 @@
 
 		if (res.status !== 200) {
 			invalidForm = true;
-			// @ts-expect-error
+			// @ts-expect-error AddResponse does not declare the error description on failure.
 			invalidFeedback = response.description;
 			isShortening = false;
 			return;

@@ -28,6 +28,12 @@ export default [
 		}
 	},
 	{
+		rules: {
+			// This app mixes dynamic internal links with external URLs.
+			'svelte/no-navigation-without-resolve': 'off'
+		}
+	},
+	{
 		ignores: ['build/', '.svelte-kit/', 'dist/']
 	}
 ];

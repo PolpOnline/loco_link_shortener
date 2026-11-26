@@ -58,11 +58,10 @@ pub fn get_ip(
 }
 
 pub async fn schedule_link_getter(ctx: &AppContext, id: i32, url: String) -> Result<()> {
-    LinkGetterWorker::perform_later(ctx, LinkGetterWorkerArgs { id, url })
-        .await
-        .unwrap_or_else(|e| {
-            error!("Error scheduling image getter worker: {}", e);
-        });
+    if let Err(error) = LinkGetterWorker::perform_later(ctx, LinkGetterWorkerArgs { id, url }).await
+    {
+        error!("Error scheduling image getter worker: {}", error);
+    }
 
     Ok(())
 }

@@ -1,5 +1,4 @@
 use loco_rs::{model::ModelError, prelude::*};
-use sea_orm::entity::prelude::*;
 
 pub use super::super::_entities::prelude::*;
 use crate::models::_entities::links;

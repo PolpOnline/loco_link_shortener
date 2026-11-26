@@ -11,7 +11,7 @@ pub mod validations;
 
 pub fn routes() -> Routes {
     Routes::new()
-        .add("/x/:shortened", get(retrieve::retrieve))
+        .add("/x/{shortened}", get(retrieve::retrieve))
         .add("/sys_info", get(system_info::sys_info))
         .add("/healthcheck", get(healthcheck::healthcheck))
 }

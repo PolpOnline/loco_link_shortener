@@ -44,7 +44,7 @@ pub struct SystemInfoResponse {
 }
 
 pub async fn sys_info() -> Result<impl IntoResponse> {
-    let mut s = System::new_all();
+    let mut s = System::new_all().map_err(|error| Error::Message(error.to_string()))?;
 
     // Wait a bit because CPU usage is based on diff.
     sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL).await;
@@ -65,7 +65,7 @@ fn get_cpu_info(s: &System) -> CpuInfo {
     let cpu = s.cpus().first().unwrap();
 
     CpuInfo {
-        usage: cpu.cpu_usage(),
+        usage: cpu.usage(),
         name: cpu.name().to_string(),
         vendor_id: cpu.vendor_id().to_string(),
         brand: cpu.brand().to_string(),

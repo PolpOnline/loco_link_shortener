@@ -2,22 +2,15 @@ use axum::{
     extract::State,
     response::{IntoResponse, Redirect},
 };
-use loco_oauth2::controllers::middleware::OAuth2CookieUser;
 use loco_rs::{app::AppContext, controller::unauthorized, prelude::*};
 use tracing::error;
 
-use crate::{
-    common,
-    models::{
-        _entities::{o_auth2_sessions, users},
-        users::OAuth2UserProfile,
-    },
-};
+use crate::{common, common::oauth2::OAuth2CookieUser};
 
 pub async fn protected(
     State(ctx): State<AppContext>,
-    // Extract the user from the Cookie via middleware
-    user: OAuth2CookieUser<OAuth2UserProfile, users::Model, o_auth2_sessions::Model>,
+    // Extract the user from the encrypted session cookie
+    user: OAuth2CookieUser,
 ) -> Result<impl IntoResponse> {
     let user = user.as_ref();
     let jwt_secret = ctx.config.get_jwt_config().cloned()?;

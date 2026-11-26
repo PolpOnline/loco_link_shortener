@@ -32,9 +32,9 @@
 		The frontend is built with
 		<UnderlinedText color={svelteColor}>SvelteKit</UnderlinedText>
 		and
-		<span
-			><UnderlinedText class="ms-1 me-0" color={bootstrapColor}>Bootstrap 5</UnderlinedText>.</span
-		>
+		<span>
+			<UnderlinedText class="ms-1 me-0" color={bootstrapColor}>Bootstrap 5</UnderlinedText>.
+		</span>
 	</p>
 
 	<div class="container w-50">

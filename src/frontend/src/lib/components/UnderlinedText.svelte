@@ -3,10 +3,11 @@
 
 	interface Props {
 		color: string;
+		class?: string;
 		children?: import('svelte').Snippet;
 	}
 
-	const { color, children }: Props = $props();
+	const { color, class: className, children }: Props = $props();
 
 	const lighteningLevel = 20;
 
@@ -14,7 +15,7 @@
 </script>
 
 <span
-	class="custom-underline fw-bold"
+	class={`custom-underline fw-bold ${className ?? ''}`}
 	style={`text-decoration-color: ${color}; --lightened-color: ${lightenedColor}`}
 >
 	{@render children?.()}

@@ -5,17 +5,20 @@ use axum::Router as AxumRouter;
 use loco_rs::{
     Result,
     app::{AppContext, Hooks, Initializer},
+    bgworker::{BackgroundWorker, Queue},
     boot::{BootResult, ServeParams, StartMode, create_app},
+    config::Config,
     controller::AppRoutes,
     db::truncate_table,
     environment::Environment,
     task::Tasks,
-    worker::Processor,
 };
 use migration::Migrator;
-use sea_orm::DatabaseConnection;
 
-use crate::{controllers, initializers, models::_entities::prelude::*};
+use crate::{
+    controllers, initializers, models::_entities::prelude::*,
+    workers::image_getter::LinkGetterWorker,
+};
 
 pub struct App;
 
@@ -35,14 +38,18 @@ impl Hooks for App {
         env!("CARGO_CRATE_NAME")
     }
 
-    async fn boot(mode: StartMode, environment: &Environment) -> Result<BootResult> {
-        create_app::<Self, Migrator>(mode, environment).await
+    async fn boot(
+        mode: StartMode,
+        environment: &Environment,
+        config: Config,
+    ) -> Result<BootResult> {
+        create_app::<Self, Migrator>(mode, environment, config).await
     }
 
-    async fn serve(app: AxumRouter, server_config: ServeParams) -> Result<()> {
+    async fn serve(app: AxumRouter, _ctx: &AppContext, serve_params: &ServeParams) -> Result<()> {
         let listener = tokio::net::TcpListener::bind(&format!(
             "{}:{}",
-            server_config.binding, server_config.port
+            serve_params.binding, serve_params.port
         ))
         .await?;
 
@@ -70,16 +77,19 @@ impl Hooks for App {
             .add_route(controllers::api::routes())
     }
 
-    fn connect_workers(_p: &mut Processor, _ctx: &AppContext) {}
-
-    fn register_tasks(_tasks: &mut Tasks) {}
-
-    async fn truncate(db: &DatabaseConnection) -> Result<()> {
-        truncate_table(db, Links).await?;
+    async fn connect_workers(ctx: &AppContext, queue: &Queue) -> Result<()> {
+        queue.register(LinkGetterWorker::build(ctx)).await?;
         Ok(())
     }
 
-    async fn seed(_db: &DatabaseConnection, _base: &Path) -> Result<()> {
+    fn register_tasks(_tasks: &mut Tasks) {}
+
+    async fn truncate(ctx: &AppContext) -> Result<()> {
+        truncate_table(&ctx.db, Links).await?;
+        Ok(())
+    }
+
+    async fn seed(_ctx: &AppContext, _base: &Path) -> Result<()> {
         Ok(())
     }
 }

@@ -1,6 +1,8 @@
-use axum::{Extension, Router as AxumRouter, async_trait};
-use loco_oauth2::{OAuth2ClientStore, config::OAuth2Config};
+use async_trait::async_trait;
+use axum::{Extension, Router as AxumRouter};
 use loco_rs::prelude::*;
+
+use crate::common::oauth2::{OAuth2ClientStore, OAuth2Config};
 
 pub struct OAuth2StoreInitializer;
 
@@ -9,29 +11,27 @@ impl Initializer for OAuth2StoreInitializer {
     fn name(&self) -> String {
         "oauth2-store".to_string()
     }
+
     async fn after_routes(&self, router: AxumRouter, ctx: &AppContext) -> Result<AxumRouter> {
-        // Get all the settings from the config
         let settings = ctx
             .config
             .settings
             .clone()
             .ok_or_else(|| Error::Message("Settings config not configured".to_string()))?;
-        // Get the oauth2 config in json format
-        let oauth2_config_value = settings
+
+        let oauth2_value = settings
             .get("oauth2")
-            .ok_or(Error::Message("OAuth2 config not found".to_string()))?
+            .ok_or_else(|| Error::Message("OAuth2 config not found".to_string()))?
             .clone();
-        // Convert the oauth2 config json to OAuth2Config
-        let oauth2_config: OAuth2Config = oauth2_config_value.try_into().map_err(|e| {
-            tracing::error!(error = ?e, "Could not convert oauth2 config");
-            Error::Message("Could not convert oauth2 config".to_string())
-        })?;
-        // Create the OAuth2ClientStore
-        let oauth2_store = OAuth2ClientStore::new(oauth2_config).map_err(|e| {
-            tracing::error!(error = ?e, "Could not create oauth2 store");
-            Error::Message("Could not create oauth2 store".to_string())
-        })?;
-        // Add the OAuth2ClientStore to the AxumRouter as an extension
+
+        let oauth2_config: OAuth2Config =
+            serde_json::from_value(oauth2_value).map_err(|error| {
+                tracing::error!(error = ?error, "Could not convert oauth2 config");
+                Error::Message("Could not convert oauth2 config".to_string())
+            })?;
+
+        let oauth2_store = OAuth2ClientStore::new(oauth2_config)?;
+
         Ok(router.layer(Extension(oauth2_store)))
     }
 }

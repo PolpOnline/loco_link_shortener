@@ -22,7 +22,9 @@
 // 		pub custom: Option<String>,
 // }
 
-export interface OkApiResponse {}
+export interface OkApiResponse {
+	[key: string]: unknown;
+}
 
 export type ApiResponse = OkApiResponse | ApiError;
 
